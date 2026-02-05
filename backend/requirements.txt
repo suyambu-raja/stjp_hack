@@ -9,11 +9,13 @@ pydantic==2.5.3
 pydantic-settings==2.1.0
 google-generativeai==0.3.2
 openai==1.10.0
-sqlalchemy==2.0.25
 python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
 bcrypt==4.1.2
 email-validator==2.1.0
+
+# Firebase Admin SDK
+firebase-admin>=6.2.0
 
 # NLLB-200 Translation Model Dependencies
 transformers>=4.36.0
@@ -22,6 +24,26 @@ sentencepiece>=0.1.99
 huggingface-hub>=0.20.0
 accelerate>=0.25.0
 
-# Firebase Admin SDK (Optional - for authentication and logging)
-firebase-admin>=6.4.0
+# Audio Processing
+librosa>=0.10.0
+noisereduce>=3.0.0
+soundfile>=0.12.0
+
+# ASR (Speech-to-Text)
+faster-whisper>=1.0.0
+# openai-whisper  # Alternative, heavier
+
+# TTS (Text-to-Speech)
+TTS>=0.22.0  # Coqui XTTS
+edge-tts>=6.1.0
+pydub>=0.25.0
+
+# MediaPipe (Computer Vision)
+mediapipe>=0.10.0
+opencv-python>=4.8.0
+
+# AI Services
+speechbrain>=1.0.0
+
+
 

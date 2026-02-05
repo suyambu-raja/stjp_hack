@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   User, Globe, Bell, Video, Headphones, Palette, Shield,
-  Eraser, LogOut, Trash2, LayoutDashboard, Users, LineChart,
+  Eraser, LogOut, Trash2, LayoutDashboard,
   Settings, CheckCircle, AlertCircle, X, Camera, Moon, Sun,
   Play, ChevronDown, UploadCloud, Youtube, Radio, FileVideo,
   ArrowRight, ArrowLeft, Loader2
@@ -11,6 +11,8 @@ import { useTranslation } from 'react-i18next';
 import Chatbot from './Chatbot';
 import { authAPI, storage } from './api';
 import LanguageSwitcher from './components/LanguageSwitcher';
+import LiveTranslationPlayer from './components/LiveTranslationPlayer';
+import { useAuth } from './firebase';
 
 // --- Global Styles & Animations ---
 const GlobalStyles = () => (
@@ -442,8 +444,41 @@ const UploadDashboard = ({ onFlowStart }) => {
     if (activeFlow === 'upload' && mediaFile) {
       sourceUrl = URL.createObjectURL(mediaFile);
     } else if (activeFlow === 'youtube') {
-      const videoId = inputValue.split('v=')[1]?.split('&')[0] || 'dQw4w9WgXcQ';
-      sourceUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      // Extract video ID from various YouTube URL formats
+      let videoId = '';
+      const url = inputValue.trim();
+
+      // Handle different YouTube URL formats:
+      // 1. https://www.youtube.com/watch?v=VIDEO_ID
+      // 2. https://youtu.be/VIDEO_ID
+      // 3. https://www.youtube.com/embed/VIDEO_ID
+      // 4. https://www.youtube.com/v/VIDEO_ID
+      // 5. https://www.youtube.com/shorts/VIDEO_ID
+
+      const watchMatch = url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+      const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+      const embedMatch = url.match(/embed\/([a-zA-Z0-9_-]{11})/);
+      const vMatch = url.match(/\/v\/([a-zA-Z0-9_-]{11})/);
+      const shortsMatch = url.match(/shorts\/([a-zA-Z0-9_-]{11})/);
+
+      if (watchMatch) {
+        videoId = watchMatch[1];
+      } else if (shortMatch) {
+        videoId = shortMatch[1];
+      } else if (embedMatch) {
+        videoId = embedMatch[1];
+      } else if (vMatch) {
+        videoId = vMatch[1];
+      } else if (shortsMatch) {
+        videoId = shortsMatch[1];
+      }
+
+      if (videoId) {
+        sourceUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+      } else {
+        // If no valid video ID found, show an error state
+        sourceUrl = '';
+      }
     }
 
     return (
@@ -463,30 +498,68 @@ const UploadDashboard = ({ onFlowStart }) => {
         {/* Video Area */}
         <div className="flex-1 flex items-center justify-center bg-black relative">
           {activeFlow === 'youtube' ? (
-            <iframe
-              src={sourceUrl}
-              title="YouTube video player"
-              className="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            ></iframe>
+            sourceUrl ? (
+              <iframe
+                src={sourceUrl}
+                title="YouTube video player"
+                className="w-full h-full border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
+            ) : (
+              <div className="text-center text-white p-8">
+                <div className="text-6xl mb-4">⚠️</div>
+                <h3 className="text-2xl font-bold mb-2">{t('flow.invalidUrl') || 'Invalid YouTube URL'}</h3>
+                <p className="text-gray-400">{t('flow.invalidUrlDesc') || 'Please enter a valid YouTube video link'}</p>
+                <button
+                  onClick={handleBack}
+                  className="mt-6 px-6 py-2 bg-brand-green hover:bg-brand-dark text-white rounded-xl font-medium transition-colors"
+                >
+                  {t('flow.tryAgain') || 'Try Again'}
+                </button>
+              </div>
+            )
           ) : (
             <video src={sourceUrl} controls autoPlay className="w-full h-full max-h-full object-contain" />
           )}
 
-          {/* Mock Overlay UI */}
-          <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-black/70 backdrop-blur-md text-white px-6 py-3 rounded-full text-lg animate-pulse border border-white/10">
-            <span className="flex items-center">
-              <div className="w-2 h-2 bg-green-500 rounded-full mr-3 animate-pulse"></div>
-              {t('flow.generatingCaptions', { language: selectedLanguage })}
-            </span>
-          </div>
+          {/* Caption Overlay for YouTube - Note about limitation */}
+          {activeFlow === 'youtube' && sourceUrl && (
+            <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-black/80 backdrop-blur-md text-white px-6 py-3 rounded-xl text-center border border-white/10">
+              <p className="text-sm text-yellow-300 mb-1">⚠️ {t('player.youtubeCaptionNote') || 'YouTube: Audio translation not available'}</p>
+              <p className="text-xs text-gray-400">{t('flow.uploadVideoForTranslation') || 'Upload a video file for full audio translation'}</p>
+            </div>
+          )}
+
+          {/* Status for stream/other flows */}
+          {activeFlow !== 'youtube' && (
+            <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-black/70 backdrop-blur-md text-white px-6 py-3 rounded-full text-lg animate-pulse border border-white/10">
+              <span className="flex items-center">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-3 animate-pulse"></div>
+                {t('flow.generatingCaptions', { language: selectedLanguage })}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     );
   };
 
   // --- Main Render Decision ---
+  // Use LiveTranslationPlayer for uploaded videos
+  if (step === 3 && activeFlow === 'upload' && mediaFile) {
+    return (
+      <LiveTranslationPlayer
+        videoSource={URL.createObjectURL(mediaFile)}
+        sourceLanguage="English"
+        targetLanguage={selectedLanguage}
+        onBack={() => { setStep(0); setActiveFlow(null); setMediaFile(null); }}
+        isUploadedFile={true}
+      />
+    );
+  }
+
+  // Use regular player for YouTube and stream (with caption-only note)
   if (step === 3) return renderPlayerPage();
 
   return (
@@ -872,11 +945,13 @@ const SplashScreen = ({ onComplete }) => {
 // ==========================================
 // COMPONENT: LOGIN SCREEN
 // ==========================================
-const LoginScreen = ({ onLoginSuccess, onSwitchToSignup, showToast }) => {
+const LoginScreen = ({ onLoginSuccess, onSwitchToSignup }) => {
   const { t } = useTranslation();
+  const { signInWithGoogle } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
@@ -896,6 +971,24 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup, showToast }) => {
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setIsGoogleLoading(true);
+    setError("");
+
+    try {
+      const result = await signInWithGoogle();
+      if (result.success) {
+        onLoginSuccess();
+      } else {
+        setError(result.error || "Google sign-in failed. Please try again.");
+      }
+    } catch (err) {
+      setError(err.message || "Google sign-in failed. Please try again.");
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
+
   return (
     <section className="relative z-10 w-full min-h-screen flex items-center justify-center p-4 animate-fade-in">
       <div className="glass-card w-full max-w-md rounded-2xl p-8 md:p-10 border border-white/50 dark:border-gray-700">
@@ -907,48 +1000,48 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup, showToast }) => {
 
         {error && (
           <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm flex items-center">
-            <AlertCircle size={16} className="mr-2" />
-            {error}
+            <AlertCircle size={16} className="mr-2 flex-shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">{t('auth.email')}</label>
+            <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">{t('auth.email')}</label>
             <input
               type="email"
-              id="email"
+              id="login-email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-600 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 outline-none transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               placeholder="Enter your email"
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               required
             />
           </div>
           <div className="space-y-2">
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">{t('auth.password')}</label>
+            <label htmlFor="login-password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">{t('auth.password')}</label>
             <input
               type="password"
-              id="password"
+              id="login-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-600 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 outline-none transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               placeholder="Enter your password"
-              disabled={isLoading}
+              disabled={isLoading || isGoogleLoading}
               required
             />
           </div>
           <div className="flex items-center justify-between text-sm">
             <label className="flex items-center text-gray-500 dark:text-gray-400 cursor-pointer hover:text-gray-700 dark:hover:text-gray-300">
               <input type="checkbox" className="mr-2 rounded border-gray-300 dark:border-gray-600 text-brand-green focus:ring-brand-green" />
-              Remember me
+              {t('auth.rememberMe') || 'Remember me'}
             </label>
-            <a href="#" className="text-brand-green hover:text-brand-dark dark:hover:text-brand-light font-medium transition-colors">Forgot Password?</a>
+            <button type="button" className="text-brand-green hover:text-brand-dark dark:hover:text-brand-light font-medium transition-colors">{t('auth.forgotPassword') || 'Forgot Password?'}</button>
           </div>
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || isGoogleLoading}
             className="w-full py-3.5 bg-brand-green hover:bg-brand-dark text-white rounded-lg font-semibold shadow-lg shadow-brand-green/30 transform transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 text-sm tracking-wide disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
             {isLoading ? (
@@ -962,18 +1055,29 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup, showToast }) => {
           <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200 dark:border-gray-600"></div></div>
           <div className="relative flex justify-center text-xs uppercase"><span className="bg-white dark:bg-gray-800 px-3 text-gray-400 dark:text-gray-500">{t('auth.orContinueWith')}</span></div>
         </div>
-        <button className="w-full flex items-center justify-center px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-500 transition-all duration-200 bg-white dark:bg-gray-800 group">
-          <svg className="h-5 w-5 mr-3" viewBox="0 0 24 24">
-            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
-            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.84z" fill="#FBBC05" />
-            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-          </svg>
-          <span className="text-gray-600 dark:text-gray-300 font-medium text-sm">{t('auth.signInGoogle')}</span>
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={isLoading || isGoogleLoading}
+          className="w-full flex items-center justify-center px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-500 transition-all duration-200 bg-white dark:bg-gray-800 group disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isGoogleLoading ? (
+            <Loader2 size={20} className="animate-spin mr-2" />
+          ) : (
+            <svg className="h-5 w-5 mr-3" viewBox="0 0 24 24">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.84z" fill="#FBBC05" />
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+            </svg>
+          )}
+          <span className="text-gray-600 dark:text-gray-300 font-medium text-sm">
+            {isGoogleLoading ? t('common.loading') : t('auth.signInGoogle')}
+          </span>
         </button>
         <p className="text-center mt-8 text-sm text-gray-500 dark:text-gray-400">
           {t('auth.noAccount')}
-          <button onClick={onSwitchToSignup} className="text-brand-green hover:text-brand-dark dark:hover:text-brand-light font-semibold hover:underline ml-1">{t('auth.signUp')}</button>
+          <button type="button" onClick={onSwitchToSignup} className="text-brand-green hover:text-brand-dark dark:hover:text-brand-light font-semibold hover:underline ml-1">{t('auth.signUp')}</button>
         </p>
       </div>
     </section>

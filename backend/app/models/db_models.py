@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, Text, ForeignKey
 from sqlalchemy.sql import func
 from app.core.database import Base
 
@@ -35,3 +35,21 @@ class ChatHistory(Base):
     
     def __repr__(self):
         return f"<ChatHistory {self.id}>"
+
+
+class TranslationHistory(Base):
+    """Translation history database model for logging translations."""
+    __tablename__ = "translation_history"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    source_lang = Column(String(20), nullable=False)
+    target_lang = Column(String(20), nullable=False)
+    source_text = Column(Text, nullable=False)
+    translated_text = Column(Text, nullable=True)
+    success = Column(Boolean, default=True)
+    error_message = Column(String(500), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    
+    def __repr__(self):
+        return f"<TranslationHistory {self.id}>"

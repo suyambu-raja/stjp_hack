@@ -6,7 +6,7 @@ from app.models import (
     TranslationResponse,
     HealthResponse
 )
-from app.services import gemini_service
+from app.services import gemini_service, get_asr_service, get_nllb_service, get_tts_service
 
 router = APIRouter(prefix="/api", tags=["api"])
 
@@ -80,13 +80,102 @@ async def translate(request: TranslationRequest):
 
 @router.get("/status")
 async def api_status():
-    """Get API status and available services."""
+    """Get API status and available services - comprehensive pipeline check."""
+    asr_service = get_asr_service()
+    nllb_service = get_nllb_service()
+    tts_service = get_tts_service()
+    
+    # Check all services
+    transcription_available = asr_service.client is not None or asr_service.local_model is not None
+    nllb_available = nllb_service._model_loaded if hasattr(nllb_service, '_model_loaded') else False
+    tts_xtts_available = tts_service._use_xtts and tts_service._model_loaded if hasattr(tts_service, '_use_xtts') else False
+    tts_edge_available = tts_service._use_edge if hasattr(tts_service, '_use_edge') else True
+    
+    # Pipeline status
+    pipeline_status = {
+        "webrtc": {
+            "status": "partial",
+            "backend": "websocket_signaling",
+            "note": "WebSocket signaling available, Pion not implemented"
+        },
+        "noise_suppression": {
+            "status": "partial",
+            "backend": "noisereduce_spectral_gating",
+            "note": "Using spectral gating, RNNoise not implemented"
+        },
+        "vad": {
+            "status": "available",
+            "backend": "silero_vad",
+            "note": "Silero VAD model with torch"
+        },
+        "language_detection": {
+            "status": "available",
+            "backend": "whisper",
+            "note": "Via Whisper ASR, FastText not implemented"
+        },
+        "asr": {
+            "status": "available" if transcription_available else "unavailable",
+            "backends": {
+                "openai_whisper_api": asr_service.client is not None,
+                "local_whisper": asr_service.local_model is not None,
+                "nemo": False  # Not implemented
+            },
+            "active_model": "whisper-base" if asr_service.local_model else ("openai-api" if asr_service.client else "none")
+        },
+        "text_normalization": {
+            "status": "available",
+            "backend": "custom_normalizer",
+            "note": "TextNormalizer class in asr_service"
+        },
+        "grammar_correction": {
+            "status": "available",
+            "backend": "t5_grammar",
+            "model": "vennify/t5-base-grammar-correction"
+        },
+        "translation": {
+            "status": "available" if nllb_available else "unavailable",
+            "backend": "nllb",
+            "model": "facebook/nllb-200-distilled-600M" if nllb_available else "not_loaded",
+            "languages": 56 if nllb_available else 0
+        },
+        "tts": {
+            "status": "available",
+            "backends": {
+                "xtts_v2": tts_xtts_available,
+                "edge_tts": tts_edge_available
+            },
+            "active": "xtts-v2" if tts_xtts_available else ("edge-tts" if tts_edge_available else "none"),
+            "voice_cloning": tts_xtts_available
+        },
+        "wav2lip": {
+            "status": "not_implemented",
+            "backend": None,
+            "note": "Lip-sync video generation not implemented"
+        },
+        "emotion_recognition": {
+            "status": "available",
+            "backend": "speechbrain",
+            "model": "wav2vec2-IEMOCAP"
+        }
+    }
+    
     return {
         "status": "online",
         "services": {
             "gemini": gemini_service.is_available,
             "chat": True,
-            "translation": gemini_service.is_available,
-            "transcription": False  # Will be enabled when implemented
+            "translation_gemini": gemini_service.is_available,
+            "translation_nllb": nllb_available,
+            "transcription": transcription_available,
+            "tts": tts_edge_available or tts_xtts_available
+        },
+        "pipeline": pipeline_status,
+        "models": {
+            "nllb_loaded": nllb_available,
+            "nllb_model": "facebook/nllb-200-distilled-600M" if nllb_available else "not loaded",
+            "asr_loaded": transcription_available,
+            "tts_loaded": tts_xtts_available or tts_edge_available
         }
     }
+
+

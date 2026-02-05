@@ -1,30 +1,31 @@
 """
-Authentication Service - Handles user registration, login, and profile management
+Authentication Service - In-Memory Version
+==========================================
+Handles user registration and login using MemoryDB (No SQL, No Firebase).
 """
 from typing import Optional
-from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
-from app.models.db_models import User
+from app.services.memory_db import get_memory_db, User as MemoryUser
 from app.models.user_schemas import UserCreate, UserLogin, UserUpdate, UserResponse
 from app.core import verify_password, get_password_hash, create_access_token
 
 
 class AuthService:
-    """Service for handling authentication operations."""
+    """Service for handling authentication operations using In-Memory storage."""
     
-    @staticmethod
-    def get_user_by_email(db: Session, email: str) -> Optional[User]:
+    def __init__(self):
+        self.db = get_memory_db()
+    
+    def get_user_by_email(self, email: str) -> Optional[MemoryUser]:
         """Get a user by email."""
-        return db.query(User).filter(User.email == email).first()
+        return self.db.get_user_by_email(email)
     
-    @staticmethod
-    def get_user_by_id(db: Session, user_id: int) -> Optional[User]:
+    def get_user_by_id(self, user_id: int) -> Optional[MemoryUser]:
         """Get a user by ID."""
-        return db.query(User).filter(User.id == user_id).first()
+        return self.db.get_user_by_id(user_id)
     
-    @staticmethod
-    def create_user(db: Session, user_data: UserCreate) -> User:
+    def create_user(self, user_data: UserCreate) -> MemoryUser:
         """Create a new user."""
         # Check if passwords match
         if user_data.password != user_data.confirm_password:
@@ -34,32 +35,27 @@ class AuthService:
             )
         
         # Check if user already exists
-        existing_user = AuthService.get_user_by_email(db, user_data.email)
+        existing_user = self.get_user_by_email(user_data.email)
         if existing_user:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Email already registered"
             )
         
-        # Create new user
+        # Create new user in MemoryDB
         hashed_password = get_password_hash(user_data.password)
-        db_user = User(
+        user = self.db.create_user(
             email=user_data.email,
             name=user_data.name,
             mobile=user_data.mobile,
             hashed_password=hashed_password
         )
         
-        db.add(db_user)
-        db.commit()
-        db.refresh(db_user)
-        
-        return db_user
+        return user
     
-    @staticmethod
-    def authenticate_user(db: Session, login_data: UserLogin) -> User:
+    def authenticate_user(self, login_data: UserLogin) -> MemoryUser:
         """Authenticate a user and return the user object."""
-        user = AuthService.get_user_by_email(db, login_data.email)
+        user = self.get_user_by_email(login_data.email)
         
         if not user:
             raise HTTPException(
@@ -83,8 +79,7 @@ class AuthService:
         
         return user
     
-    @staticmethod
-    def create_user_token(user: User) -> dict:
+    def create_user_token(self, user: MemoryUser) -> dict:
         """Create access token for a user."""
         token_data = {
             "sub": str(user.id),
@@ -92,16 +87,28 @@ class AuthService:
         }
         access_token = create_access_token(token_data)
         
+        # Map MemoryUser to UserResponse schema
+        user_resp = UserResponse(
+            id=user.id,
+            email=user.email,
+            name=user.name,
+            mobile=user.mobile,
+            avatar_url=user.avatar_url,
+            is_active=user.is_active,
+            is_verified=True,
+            created_at=None, # In-memory avoids complex date types for simplicity
+            updated_at=None
+        )
+        
         return {
             "access_token": access_token,
             "token_type": "bearer",
-            "user": UserResponse.model_validate(user)
+            "user": user_resp
         }
     
-    @staticmethod
-    def update_user(db: Session, user_id: int, update_data: UserUpdate) -> User:
+    def update_user(self, user_id: int, update_data: UserUpdate) -> MemoryUser:
         """Update user profile."""
-        user = AuthService.get_user_by_id(db, user_id)
+        user = self.get_user_by_id(user_id)
         
         if not user:
             raise HTTPException(
@@ -109,16 +116,13 @@ class AuthService:
                 detail="User not found"
             )
         
-        # Update fields if provided
+        # Update in-memory object
         if update_data.name is not None:
             user.name = update_data.name
         if update_data.mobile is not None:
             user.mobile = update_data.mobile
         if update_data.avatar_url is not None:
             user.avatar_url = update_data.avatar_url
-        
-        db.commit()
-        db.refresh(user)
         
         return user
 

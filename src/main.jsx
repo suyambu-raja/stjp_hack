@@ -6,8 +6,13 @@ import './index.css'
 // Import i18n configuration - must be imported before App
 import './i18n'
 
+// Import Firebase Auth Provider
+import { AuthProvider } from './firebase'
+
 ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
-        <App />
+        <AuthProvider>
+            <App />
+        </AuthProvider>
     </React.StrictMode>,
 )

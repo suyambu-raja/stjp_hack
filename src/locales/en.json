@@ -47,7 +47,20 @@
         "startProcessing": "Start Processing",
         "translationActive": "Translation Active",
         "generatingCaptions": "Generating {{language}} Captions...",
-        "backToDashboard": "Back to Dashboard"
+        "backToDashboard": "Back to Dashboard",
+        "invalidUrl": "Invalid YouTube URL",
+        "invalidUrlDesc": "Please enter a valid YouTube video link",
+        "tryAgain": "Try Again",
+        "uploadVideoForTranslation": "Upload a video file for full audio translation"
+    },
+    "player": {
+        "disconnected": "Disconnected",
+        "connecting": "Connecting...",
+        "connected": "Connected",
+        "error": "Error",
+        "connectingToServer": "Connecting to translation server...",
+        "retry": "Retry Connection",
+        "youtubeCaptionNote": "YouTube videos: Translated captions will appear as text overlay"
     },
     "languages": {
         "english": "English",
