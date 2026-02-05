@@ -1,0 +1,172 @@
+{
+    "common": {
+        "welcome": "EchoLive కు స్వాగతం",
+        "loading": "లోడ్ అవుతోంది...",
+        "save": "సేవ్ చేయి",
+        "cancel": "రద్దు చేయి",
+        "submit": "సమర్పించు",
+        "back": "వెనుకకు",
+        "next": "తదుపరి",
+        "continue": "కొనసాగించు",
+        "startNow": "ఇప్పుడు ప్రారంభించు",
+        "logout": "లాగ్అవుట్",
+        "login": "లాగిన్",
+        "register": "నమోదు చేయి"
+    },
+    "nav": {
+        "dashboard": "డాష్‌బోర్డ్",
+        "analytics": "విశ్లేషణలు",
+        "community": "సమాజం",
+        "settings": "సెట్టింగ్‌లు"
+    },
+    "hero": {
+        "title": "AI-ఆధారిత వీడియో అనువాదం",
+        "subtitle": "లైవ్ స్ట్రీమ్‌లు, YouTube వీడియోలు మరియు అప్‌లోడ్ చేసిన కంటెంట్ కోసం రియల్-టైమ్ AI అనువాదంతో భాషా అడ్డంకులను అధిగమించండి",
+        "getStarted": "ఉచితంగా ప్రారంభించు",
+        "watchDemo": "డెమో చూడండి"
+    },
+    "dashboard": {
+        "title": "అప్‌లోడ్ డాష్‌బోర్డ్",
+        "liveStream": "లైవ్ స్ట్రీమ్",
+        "liveStreamDesc": "తక్షణ AI అనువాదం కోసం రియల్-టైమ్ స్ట్రీమ్‌లను కనెక్ట్ చేయండి.",
+        "youtubeVideo": "YouTube వీడియో",
+        "youtubeDesc": "ఏదైనా పబ్లిక్ YouTube వీడియోను అనువదించడానికి లింక్ పేస్ట్ చేయండి.",
+        "uploadVideo": "వీడియో అప్‌లోడ్ చేయి",
+        "uploadDesc": "ప్రాసెసింగ్ కోసం మీ లోకల్ వీడియో ఫైల్‌లను డ్రాగ్ & డ్రాప్ చేయండి."
+    },
+    "flow": {
+        "pasteStreamLink": "లైవ్ స్ట్రీమ్ లింక్ పేస్ట్ చేయండి",
+        "pasteYoutubeLink": "YouTube లింక్ పేస్ట్ చేయండి",
+        "uploadYourVideo": "మీ వీడియోను అప్‌లోడ్ చేయండి",
+        "videoUrl": "వీడియో URL",
+        "clickToUpload": "అప్‌లోడ్ చేయడానికి క్లిక్ చేయండి",
+        "orDragDrop": "లేదా డ్రాగ్ అండ్ డ్రాప్ చేయండి",
+        "maxFileSize": "MP4, MKV, AVI (గరిష్టం. 800MB)",
+        "chooseLanguage": "భాష ఎంచుకోండి",
+        "selectLanguageDesc": "వీడియోను అనువదించాలనుకుంటున్న భాషను ఎంచుకోండి.",
+        "startProcessing": "ప్రాసెసింగ్ ప్రారంభించు",
+        "translationActive": "అనువాదం యాక్టివ్‌గా ఉంది",
+        "generatingCaptions": "{{language}} క్యాప్షన్‌లు జనరేట్ అవుతోంది...",
+        "backToDashboard": "డాష్‌బోర్డ్‌కు తిరిగి వెళ్ళు"
+    },
+    "languages": {
+        "english": "ఇంగ్లీష్",
+        "spanish": "స్పానిష్",
+        "french": "ఫ్రెంచ్",
+        "german": "జర్మన్",
+        "hindi": "హిందీ",
+        "chinese": "చైనీస్",
+        "japanese": "జపనీస్",
+        "arabic": "అరబిక్",
+        "tamil": "తమిళం",
+        "telugu": "తెలుగు",
+        "kannada": "కన్నడ",
+        "malayalam": "మలయాళం",
+        "marathi": "మరాఠీ",
+        "bengali": "బెంగాలీ",
+        "gujarati": "గుజరాతీ",
+        "punjabi": "పంజాబీ",
+        "korean": "కొరియన్",
+        "portuguese": "పోర్చుగీస్",
+        "russian": "రష్యన్",
+        "italian": "ఇటాలియన్"
+    },
+    "settings": {
+        "title": "సెట్టింగ్‌లు",
+        "profile": {
+            "title": "ప్రొఫైల్ సెట్టింగ్‌లు",
+            "fullName": "పూర్తి పేరు",
+            "mobile": "మొబైల్",
+            "email": "ఇమెయిల్ (చదవడానికి మాత్రమే)",
+            "saveChanges": "మార్పులు సేవ్ చేయి",
+            "clickToUpload": "కొత్తది అప్‌లోడ్ చేయడానికి క్లిక్ చేయండి"
+        },
+        "language": {
+            "title": "భాష",
+            "description": "డాష్‌బోర్డ్ ఇంటర్‌ఫేస్ కోసం మీ ప్రాధాన్య భాషను ఎంచుకోండి."
+        },
+        "notifications": {
+            "title": "నోటిఫికేషన్లు",
+            "email": "ఇమెయిల్ నోటిఫికేషన్లు",
+            "emailDesc": "ఇమెయిల్ ద్వారా అప్‌డేట్‌లు పొందండి",
+            "stream": "లైవ్ స్ట్రీమ్ అలర్ట్‌లు",
+            "streamDesc": "ఇష్టమైన స్ట్రీమర్లు లైవ్‌లోకి వచ్చినప్పుడు తెలియజేయండి",
+            "community": "కమ్యూనిటీ అప్‌డేట్‌లు",
+            "communityDesc": "కమ్యూనిటీలో రిప్లైలు మరియు మెన్షన్‌లు",
+            "processing": "ప్రాసెసింగ్ పూర్తయింది",
+            "processingDesc": "వీడియో AI ప్రాసెసింగ్ పూర్తయినప్పుడు అలర్ట్"
+        },
+        "stream": {
+            "title": "స్ట్రీమ్ సెట్టింగ్‌లు",
+            "autoCamera": "ఆటో-కెమెరా ఎనేబుల్ చేయి",
+            "autoCaptions": "ఆటో-క్యాప్షన్‌లు జనరేట్ చేయి"
+        },
+        "audio": {
+            "title": "ఆడియో & క్యాప్షన్‌లు",
+            "noiseReduction": "నాయిస్ రిడక్షన్",
+            "captionSize": "క్యాప్షన్ సైజ్",
+            "small": "చిన్నది",
+            "medium": "మధ్యస్థం",
+            "large": "పెద్దది"
+        },
+        "appearance": {
+            "title": "అపియరెన్స్",
+            "darkMode": "డార్క్ మోడ్",
+            "darkModeDesc": "లైట్ మరియు డార్క్ థీమ్‌ల మధ్య మారండి",
+            "accentColor": "యాక్సెంట్ కలర్"
+        },
+        "privacy": {
+            "title": "ప్రైవసీ & సెక్యూరిటీ",
+            "changePassword": "పాస్‌వర్డ్ మార్చు",
+            "currentPassword": "ప్రస్తుత పాస్‌వర్డ్",
+            "newPassword": "కొత్త పాస్‌వర్డ్",
+            "confirmPassword": "పాస్‌వర్డ్ నిర్ధారించు",
+            "showPassword": "పాస్‌వర్డ్ చూపించు",
+            "updatePassword": "పాస్‌వర్డ్ అప్‌డేట్ చేయి"
+        },
+        "data": {
+            "title": "డేటా మేనేజ్‌మెంట్",
+            "clearHistory": "హిస్టరీ క్లియర్ చేయి",
+            "clearHistoryDesc": "మీ అన్ని వీక్షణ హిస్టరీని తొలగించు",
+            "clear": "క్లియర్",
+            "deleteAccount": "ఖాతా డిలీట్ చేయి",
+            "deleteAccountDesc": "మీ ఖాతా మరియు అన్ని డేటాను శాశ్వతంగా తొలగించు",
+            "delete": "డిలీట్"
+        }
+    },
+    "auth": {
+        "loginTitle": "తిరిగి స్వాగతం",
+        "loginSubtitle": "EchoLive కు కొనసాగించడానికి సైన్ ఇన్ చేయండి",
+        "registerTitle": "ఖాతా సృష్టించు",
+        "registerSubtitle": "EchoLive లో చేరి అనువాదం ప్రారంభించండి",
+        "email": "ఇమెయిల్ అడ్రస్",
+        "password": "పాస్‌వర్డ్",
+        "confirmPassword": "పాస్‌వర్డ్ నిర్ధారించు",
+        "fullName": "పూర్తి పేరు",
+        "mobile": "మొబైల్ నంబర్",
+        "forgotPassword": "పాస్‌వర్డ్ మర్చిపోయారా?",
+        "noAccount": "ఖాతా లేదా?",
+        "hasAccount": "ఇప్పటికే ఖాతా ఉందా?",
+        "signIn": "సైన్ ఇన్",
+        "signUp": "సైన్ అప్",
+        "orContinueWith": "లేదా దీనితో కొనసాగించండి",
+        "google": "Google",
+        "github": "GitHub"
+    },
+    "toast": {
+        "success": "విజయం",
+        "error": "లోపం",
+        "profileUpdated": "ప్రొఫైల్ విజయవంతంగా అప్‌డేట్ చేయబడింది",
+        "passwordChanged": "పాస్‌వర్డ్ విజయవంతంగా మార్చబడింది",
+        "historyCleared": "హిస్టరీ క్లియర్ చేయబడింది",
+        "loginSuccess": "తిరిగి స్వాగతం!",
+        "logoutSuccess": "విజయవంతంగా లాగ్అవుట్ అయ్యారు",
+        "registerSuccess": "ఖాతా విజయవంతంగా సృష్టించబడింది"
+    },
+    "footer": {
+        "copyright": "© 2026 EchoLive. అన్ని హక్కులు రిజర్వ్ చేయబడ్డాయి.",
+        "privacy": "ప్రైవసీ పాలసీ",
+        "terms": "సేవా నిబంధనలు",
+        "contact": "మమ్మల్ని సంప్రదించండి"
+    }
+}

@@ -1,0 +1,173 @@
+{
+    "common": {
+        "welcome": "Welcome to EchoLive",
+        "loading": "Loading...",
+        "save": "Save",
+        "cancel": "Cancel",
+        "submit": "Submit",
+        "back": "Back",
+        "next": "Next",
+        "continue": "Continue",
+        "startNow": "Start Now",
+        "logout": "Logout",
+        "login": "Login",
+        "register": "Register"
+    },
+    "nav": {
+        "dashboard": "Dashboard",
+        "analytics": "Analytics",
+        "community": "Community",
+        "settings": "Settings"
+    },
+    "hero": {
+        "title": "AI-Powered Video Translation",
+        "subtitle": "Break language barriers with real-time AI translation for live streams, YouTube videos, and uploaded content",
+        "getStarted": "Get Started Free",
+        "watchDemo": "Watch Demo"
+    },
+    "dashboard": {
+        "title": "Upload Dashboard",
+        "liveStream": "Live Stream",
+        "liveStreamDesc": "Connect real-time streams for instant AI translation.",
+        "youtubeVideo": "YouTube Video",
+        "youtubeDesc": "Paste a link to translate any public YouTube video.",
+        "uploadVideo": "Upload Video",
+        "uploadDesc": "Drag & drop your local video files for processing."
+    },
+    "flow": {
+        "pasteStreamLink": "Paste Live Stream Link",
+        "pasteYoutubeLink": "Paste YouTube Link",
+        "uploadYourVideo": "Upload Your Video",
+        "videoUrl": "Video URL",
+        "clickToUpload": "Click to upload",
+        "orDragDrop": "or drag and drop",
+        "maxFileSize": "MP4, MKV, AVI (MAX. 800MB)",
+        "chooseLanguage": "Choose Language",
+        "selectLanguageDesc": "Select the language you want to translate the video into.",
+        "startProcessing": "Start Processing",
+        "translationActive": "Translation Active",
+        "generatingCaptions": "Generating {{language}} Captions...",
+        "backToDashboard": "Back to Dashboard"
+    },
+    "languages": {
+        "english": "English",
+        "spanish": "Spanish",
+        "french": "French",
+        "german": "German",
+        "hindi": "Hindi",
+        "chinese": "Chinese",
+        "japanese": "Japanese",
+        "arabic": "Arabic",
+        "tamil": "Tamil",
+        "telugu": "Telugu",
+        "kannada": "Kannada",
+        "malayalam": "Malayalam",
+        "marathi": "Marathi",
+        "bengali": "Bengali",
+        "gujarati": "Gujarati",
+        "punjabi": "Punjabi",
+        "korean": "Korean",
+        "portuguese": "Portuguese",
+        "russian": "Russian",
+        "italian": "Italian"
+    },
+    "settings": {
+        "title": "Settings",
+        "profile": {
+            "title": "Profile Settings",
+            "fullName": "Full Name",
+            "mobile": "Mobile",
+            "email": "Email (Read-Only)",
+            "saveChanges": "Save Changes",
+            "clickToUpload": "Click to upload new"
+        },
+        "language": {
+            "title": "Language",
+            "description": "Select your preferred language for the dashboard interface."
+        },
+        "notifications": {
+            "title": "Notifications",
+            "email": "Email Notifications",
+            "emailDesc": "Receive updates via email",
+            "stream": "Live Stream Alerts",
+            "streamDesc": "Get notified when favorite streamers go live",
+            "community": "Community Updates",
+            "communityDesc": "Replies and mentions in community",
+            "processing": "Processing Complete",
+            "processingDesc": "Alert when video AI processing finishes"
+        },
+        "stream": {
+            "title": "Stream Settings",
+            "autoCamera": "Auto-Enable Camera",
+            "autoCaptions": "Auto-Generate Captions"
+        },
+        "audio": {
+            "title": "Audio & Captions",
+            "noiseReduction": "Noise Reduction",
+            "captionSize": "Caption Size",
+            "small": "Small",
+            "medium": "Medium",
+            "large": "Large"
+        },
+        "appearance": {
+            "title": "Appearance",
+            "darkMode": "Dark Mode",
+            "darkModeDesc": "Switch between light and dark themes",
+            "accentColor": "Accent Color"
+        },
+        "privacy": {
+            "title": "Privacy & Security",
+            "changePassword": "Change Password",
+            "currentPassword": "Current Password",
+            "newPassword": "New Password",
+            "confirmPassword": "Confirm Password",
+            "showPassword": "Show Password",
+            "updatePassword": "Update Password"
+        },
+        "data": {
+            "title": "Data Management",
+            "clearHistory": "Clear History",
+            "clearHistoryDesc": "Remove all your viewing history",
+            "clear": "Clear",
+            "deleteAccount": "Delete Account",
+            "deleteAccountDesc": "Permanently remove your account and all data",
+            "delete": "Delete"
+        }
+    },
+    "auth": {
+        "loginTitle": "Welcome Back",
+        "loginSubtitle": "Sign in to continue to EchoLive",
+        "registerTitle": "Create Account",
+        "registerSubtitle": "Join EchoLive and start translating",
+        "email": "Email Address",
+        "password": "Password",
+        "confirmPassword": "Confirm Password",
+        "fullName": "Full Name",
+        "mobile": "Mobile Number",
+        "forgotPassword": "Forgot Password?",
+        "noAccount": "Don't have an account?",
+        "hasAccount": "Already have an account?",
+        "signIn": "Sign In",
+        "signUp": "Sign Up",
+        "orContinueWith": "Or continue with",
+        "signInGoogle": "Sign in with Google",
+        "google": "Google",
+        "github": "GitHub"
+    },
+    "toast": {
+        "success": "Success",
+        "error": "Error",
+        "profileUpdated": "Profile updated successfully",
+        "passwordChanged": "Password changed successfully",
+        "historyCleared": "History cleared",
+        "loginSuccess": "Welcome back!",
+        "logoutSuccess": "Logged out successfully",
+        "registerSuccess": "Account created successfully"
+    },
+    "footer": {
+        "copyright": "© 2026 EchoLive. All rights reserved.",
+        "privacy": "Privacy Policy",
+        "terms": "Terms of Service",
+        "contact": "Contact Us"
+    }
+}

@@ -1,0 +1,172 @@
+{
+    "common": {
+        "welcome": "EchoLive में आपका स्वागत है",
+        "loading": "लोड हो रहा है...",
+        "save": "सेव करें",
+        "cancel": "रद्द करें",
+        "submit": "सबमिट करें",
+        "back": "वापस",
+        "next": "आगे",
+        "continue": "जारी रखें",
+        "startNow": "अभी शुरू करें",
+        "logout": "लॉगआउट",
+        "login": "लॉगिन",
+        "register": "रजिस्टर करें"
+    },
+    "nav": {
+        "dashboard": "डैशबोर्ड",
+        "analytics": "एनालिटिक्स",
+        "community": "समुदाय",
+        "settings": "सेटिंग्स"
+    },
+    "hero": {
+        "title": "AI-संचालित वीडियो अनुवाद",
+        "subtitle": "लाइव स्ट्रीम, YouTube वीडियो और अपलोड की गई सामग्री के लिए रियल-टाइम AI अनुवाद के साथ भाषा की बाधाओं को तोड़ें",
+        "getStarted": "मुफ्त में शुरू करें",
+        "watchDemo": "डेमो देखें"
+    },
+    "dashboard": {
+        "title": "अपलोड डैशबोर्ड",
+        "liveStream": "लाइव स्ट्रीम",
+        "liveStreamDesc": "तुरंत AI अनुवाद के लिए रियल-टाइम स्ट्रीम कनेक्ट करें।",
+        "youtubeVideo": "YouTube वीडियो",
+        "youtubeDesc": "किसी भी पब्लिक YouTube वीडियो का अनुवाद करने के लिए लिंक पेस्ट करें।",
+        "uploadVideo": "वीडियो अपलोड करें",
+        "uploadDesc": "प्रोसेसिंग के लिए अपनी लोकल वीडियो फाइलें ड्रैग और ड्रॉप करें।"
+    },
+    "flow": {
+        "pasteStreamLink": "लाइव स्ट्रीम लिंक पेस्ट करें",
+        "pasteYoutubeLink": "YouTube लिंक पेस्ट करें",
+        "uploadYourVideo": "अपना वीडियो अपलोड करें",
+        "videoUrl": "वीडियो URL",
+        "clickToUpload": "अपलोड करने के लिए क्लिक करें",
+        "orDragDrop": "या ड्रैग और ड्रॉप करें",
+        "maxFileSize": "MP4, MKV, AVI (अधिकतम 800MB)",
+        "chooseLanguage": "भाषा चुनें",
+        "selectLanguageDesc": "वह भाषा चुनें जिसमें आप वीडियो का अनुवाद करना चाहते हैं।",
+        "startProcessing": "प्रोसेसिंग शुरू करें",
+        "translationActive": "अनुवाद सक्रिय",
+        "generatingCaptions": "{{language}} कैप्शन जनरेट हो रहे हैं...",
+        "backToDashboard": "डैशबोर्ड पर वापस जाएं"
+    },
+    "languages": {
+        "english": "अंग्रेज़ी",
+        "spanish": "स्पेनिश",
+        "french": "फ्रेंच",
+        "german": "जर्मन",
+        "hindi": "हिंदी",
+        "chinese": "चीनी",
+        "japanese": "जापानी",
+        "arabic": "अरबी",
+        "tamil": "तमिल",
+        "telugu": "तेलुगु",
+        "kannada": "कन्नड़",
+        "malayalam": "मलयालम",
+        "marathi": "मराठी",
+        "bengali": "बंगाली",
+        "gujarati": "गुजराती",
+        "punjabi": "पंजाबी",
+        "korean": "कोरियाई",
+        "portuguese": "पुर्तगाली",
+        "russian": "रूसी",
+        "italian": "इतालवी"
+    },
+    "settings": {
+        "title": "सेटिंग्स",
+        "profile": {
+            "title": "प्रोफ़ाइल सेटिंग्स",
+            "fullName": "पूरा नाम",
+            "mobile": "मोबाइल",
+            "email": "ईमेल (केवल पढ़ने के लिए)",
+            "saveChanges": "बदलाव सेव करें",
+            "clickToUpload": "नया अपलोड करने के लिए क्लिक करें"
+        },
+        "language": {
+            "title": "भाषा",
+            "description": "डैशबोर्ड इंटरफ़ेस के लिए अपनी पसंदीदा भाषा चुनें।"
+        },
+        "notifications": {
+            "title": "अधिसूचनाएं",
+            "email": "ईमेल अधिसूचनाएं",
+            "emailDesc": "ईमेल के माध्यम से अपडेट प्राप्त करें",
+            "stream": "लाइव स्ट्रीम अलर्ट",
+            "streamDesc": "जब पसंदीदा स्ट्रीमर लाइव हों तो सूचित करें",
+            "community": "समुदाय अपडेट",
+            "communityDesc": "समुदाय में जवाब और मेंशन",
+            "processing": "प्रोसेसिंग पूर्ण",
+            "processingDesc": "जब वीडियो AI प्रोसेसिंग खत्म हो तो अलर्ट"
+        },
+        "stream": {
+            "title": "स्ट्रीम सेटिंग्स",
+            "autoCamera": "ऑटो-कैमरा चालू करें",
+            "autoCaptions": "ऑटो-कैप्शन जनरेट करें"
+        },
+        "audio": {
+            "title": "ऑडियो और कैप्शन",
+            "noiseReduction": "नॉइज़ रिडक्शन",
+            "captionSize": "कैप्शन साइज़",
+            "small": "छोटा",
+            "medium": "मध्यम",
+            "large": "बड़ा"
+        },
+        "appearance": {
+            "title": "अपीयरेंस",
+            "darkMode": "डार्क मोड",
+            "darkModeDesc": "लाइट और डार्क थीम के बीच स्विच करें",
+            "accentColor": "एक्सेंट रंग"
+        },
+        "privacy": {
+            "title": "प्राइवेसी और सुरक्षा",
+            "changePassword": "पासवर्ड बदलें",
+            "currentPassword": "वर्तमान पासवर्ड",
+            "newPassword": "नया पासवर्ड",
+            "confirmPassword": "पासवर्ड कन्फर्म करें",
+            "showPassword": "पासवर्ड दिखाएं",
+            "updatePassword": "पासवर्ड अपडेट करें"
+        },
+        "data": {
+            "title": "डेटा प्रबंधन",
+            "clearHistory": "हिस्ट्री साफ़ करें",
+            "clearHistoryDesc": "अपनी सभी देखने की हिस्ट्री हटाएं",
+            "clear": "साफ़ करें",
+            "deleteAccount": "अकाउंट डिलीट करें",
+            "deleteAccountDesc": "अपना अकाउंट और सभी डेटा स्थायी रूप से हटाएं",
+            "delete": "डिलीट"
+        }
+    },
+    "auth": {
+        "loginTitle": "वापसी पर स्वागत है",
+        "loginSubtitle": "EchoLive में जारी रखने के लिए साइन इन करें",
+        "registerTitle": "अकाउंट बनाएं",
+        "registerSubtitle": "EchoLive में शामिल हों और अनुवाद शुरू करें",
+        "email": "ईमेल पता",
+        "password": "पासवर्ड",
+        "confirmPassword": "पासवर्ड कन्फर्म करें",
+        "fullName": "पूरा नाम",
+        "mobile": "मोबाइल नंबर",
+        "forgotPassword": "पासवर्ड भूल गए?",
+        "noAccount": "कोई अकाउंट नहीं है?",
+        "hasAccount": "पहले से अकाउंट है?",
+        "signIn": "साइन इन",
+        "signUp": "साइन अप",
+        "orContinueWith": "या इसके साथ जारी रखें",
+        "google": "Google",
+        "github": "GitHub"
+    },
+    "toast": {
+        "success": "सफल",
+        "error": "त्रुटि",
+        "profileUpdated": "प्रोफ़ाइल सफलतापूर्वक अपडेट की गई",
+        "passwordChanged": "पासवर्ड सफलतापूर्वक बदला गया",
+        "historyCleared": "हिस्ट्री साफ़ हो गई",
+        "loginSuccess": "वापसी पर स्वागत है!",
+        "logoutSuccess": "सफलतापूर्वक लॉगआउट हुए",
+        "registerSuccess": "अकाउंट सफलतापूर्वक बनाया गया"
+    },
+    "footer": {
+        "copyright": "© 2026 EchoLive. सर्वाधिकार सुरक्षित।",
+        "privacy": "प्राइवेसी पॉलिसी",
+        "terms": "सेवा की शर्तें",
+        "contact": "संपर्क करें"
+    }
+}

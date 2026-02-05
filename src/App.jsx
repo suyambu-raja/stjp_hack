@@ -4,8 +4,13 @@ import {
   Eraser, LogOut, Trash2, LayoutDashboard, Users, LineChart,
   Settings, CheckCircle, AlertCircle, X, Camera, Moon, Sun,
   Play, ChevronDown, UploadCloud, Youtube, Radio, FileVideo,
-  ArrowRight, ArrowLeft
+  ArrowRight, ArrowLeft, Loader2
 } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import Chatbot from './Chatbot';
+import { authAPI, storage } from './api';
+import LanguageSwitcher from './components/LanguageSwitcher';
 
 // --- Global Styles & Animations ---
 const GlobalStyles = () => (
@@ -208,6 +213,7 @@ const ToggleSwitch = ({ id, checked, onChange, disabled }) => {
 // COMPONENT: UPLOAD DASHBOARD & FLOWS
 // ==========================================
 const UploadDashboard = ({ onFlowStart }) => {
+  const { t } = useTranslation();
   // --- State for Flow Management ---
   const [activeFlow, setActiveFlow] = useState(null); // 'stream', 'youtube', 'upload'
   const [step, setStep] = useState(0); // 0: dashboard, 1: input, 2: language, 3: playing
@@ -274,10 +280,10 @@ const UploadDashboard = ({ onFlowStart }) => {
         <div className="w-28 h-28 mb-8 rounded-full bg-white dark:bg-gray-700 shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
           <img src={LIVE_STREAM_IMG} alt="Live Stream" className="w-20 h-20 object-contain rounded-full" />
         </div>
-        <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">Live Stream</h3>
-        <p className="text-gray-500 dark:text-gray-400 text-sm px-4">Connect real-time streams for instant AI translation.</p>
+        <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">{t('dashboard.liveStream')}</h3>
+        <p className="text-gray-500 dark:text-gray-400 text-sm px-4">{t('dashboard.liveStreamDesc')}</p>
         <button className="mt-8 px-6 py-2 rounded-full bg-white dark:bg-gray-700 text-brand-green font-bold shadow-sm group-hover:bg-brand-green group-hover:text-white transition-all">
-          Start Now
+          {t('common.startNow')}
         </button>
       </div>
 
@@ -289,10 +295,10 @@ const UploadDashboard = ({ onFlowStart }) => {
         <div className="w-28 h-28 mb-8 rounded-full bg-white dark:bg-gray-700 shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
           <img src={YOUTUBE_IMG} alt="YouTube" className="w-20 h-20 object-contain rounded-full" />
         </div>
-        <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">YouTube Video</h3>
-        <p className="text-gray-500 dark:text-gray-400 text-sm px-4">Paste a link to translate any public YouTube video.</p>
+        <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">{t('dashboard.youtubeVideo')}</h3>
+        <p className="text-gray-500 dark:text-gray-400 text-sm px-4">{t('dashboard.youtubeDesc')}</p>
         <button className="mt-8 px-6 py-2 rounded-full bg-white dark:bg-gray-700 text-red-500 font-bold shadow-sm group-hover:bg-red-500 group-hover:text-white transition-all">
-          Start Now
+          {t('common.startNow')}
         </button>
       </div>
 
@@ -304,10 +310,10 @@ const UploadDashboard = ({ onFlowStart }) => {
         <div className="w-28 h-28 mb-8 rounded-full bg-white dark:bg-gray-700 shadow-md flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
           <img src={VIDEO_UPLOAD_IMG} alt="Upload" className="w-20 h-20 object-contain rounded-full" />
         </div>
-        <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">Upload Video</h3>
-        <p className="text-gray-500 dark:text-gray-400 text-sm px-4">Drag & drop your local video files for processing.</p>
+        <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">{t('dashboard.uploadVideo')}</h3>
+        <p className="text-gray-500 dark:text-gray-400 text-sm px-4">{t('dashboard.uploadDesc')}</p>
         <button className="mt-8 px-6 py-2 rounded-full bg-white dark:bg-gray-700 text-blue-500 font-bold shadow-sm group-hover:bg-blue-500 group-hover:text-white transition-all">
-          Start Now
+          {t('common.startNow')}
         </button>
       </div>
     </div>
@@ -316,7 +322,7 @@ const UploadDashboard = ({ onFlowStart }) => {
   // STEP 1: Input Page
   const renderInputPage = () => {
     const isUpload = activeFlow === 'upload';
-    const title = activeFlow === 'stream' ? "Paste Live Stream Link" : activeFlow === 'youtube' ? "Paste YouTube Link" : "Upload Your Video";
+    const title = activeFlow === 'stream' ? t('flow.pasteStreamLink') : activeFlow === 'youtube' ? t('flow.pasteYoutubeLink') : t('flow.uploadYourVideo');
     const placeholder = activeFlow === 'stream' ? "https://stream-link..." : "https://youtube.com/watch?...";
     const Icon = activeFlow === 'stream' ? Radio : activeFlow === 'youtube' ? Youtube : UploadCloud;
 
@@ -348,8 +354,8 @@ const UploadDashboard = ({ onFlowStart }) => {
                   ) : (
                     <>
                       <UploadCloud size={64} className="text-gray-400 mb-4" />
-                      <p className="mb-2 text-lg text-gray-500 dark:text-gray-400"><span className="font-semibold">Click to upload</span> or drag and drop</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">MP4, MKV, AVI (MAX. 800MB)</p>
+                      <p className="mb-2 text-lg text-gray-500 dark:text-gray-400"><span className="font-semibold">{t('flow.clickToUpload')}</span> {t('flow.orDragDrop')}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{t('flow.maxFileSize')}</p>
                     </>
                   )}
                 </div>
@@ -357,7 +363,7 @@ const UploadDashboard = ({ onFlowStart }) => {
               </label>
             ) : (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Video URL</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{t('flow.videoUrl')}</label>
                 <input
                   type="text"
                   value={inputValue}
@@ -376,7 +382,7 @@ const UploadDashboard = ({ onFlowStart }) => {
             disabled={isUpload ? !mediaFile : !inputValue}
             className="w-full py-4 bg-brand-green hover:bg-brand-dark text-white text-lg rounded-xl font-bold shadow-lg shadow-brand-green/30 transform transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
-            Continue <ArrowRight size={24} className="ml-2" />
+            {t('common.continue')} <ArrowRight size={24} className="ml-2" />
           </button>
         </div>
       </div>
@@ -393,10 +399,10 @@ const UploadDashboard = ({ onFlowStart }) => {
             <button onClick={handleBack} className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors mr-4">
               <ArrowLeft size={24} className="text-gray-600 dark:text-gray-300" />
             </button>
-            <h2 className="text-3xl font-bold text-gray-800 dark:text-white">Choose Language</h2>
+            <h2 className="text-3xl font-bold text-gray-800 dark:text-white">{t('flow.chooseLanguage')}</h2>
           </div>
 
-          <p className="text-gray-500 dark:text-gray-400 mb-6 text-lg">Select the language you want to translate the video into.</p>
+          <p className="text-gray-500 dark:text-gray-400 mb-6 text-lg">{t('flow.selectLanguageDesc')}</p>
 
           {/* Language Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
@@ -423,7 +429,7 @@ const UploadDashboard = ({ onFlowStart }) => {
             disabled={!selectedLanguage}
             className="w-full py-4 bg-brand-green hover:bg-brand-dark text-white text-lg rounded-xl font-bold shadow-lg shadow-brand-green/30 transform transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
-            Start Processing <Play size={24} className="ml-2 fill-current" />
+            {t('flow.startProcessing')} <Play size={24} className="ml-2 fill-current" />
           </button>
         </div>
       </div>
@@ -445,11 +451,11 @@ const UploadDashboard = ({ onFlowStart }) => {
         {/* Player Header inside the card */}
         <div className="bg-gray-900 text-white p-4 flex items-center justify-between z-10">
           <button onClick={() => setStep(0)} className="flex items-center text-gray-300 hover:text-white transition-colors">
-            <ArrowLeft size={20} className="mr-2" /> Back to Dashboard
+            <ArrowLeft size={20} className="mr-2" /> {t('flow.backToDashboard')}
           </button>
           <div className="flex items-center space-x-2">
             <span className="bg-brand-green px-3 py-1 rounded-full text-xs font-bold text-white uppercase tracking-wider">
-              {selectedLanguage} Translation Active
+              {t('flow.translationActive')}
             </span>
           </div>
         </div>
@@ -472,7 +478,7 @@ const UploadDashboard = ({ onFlowStart }) => {
           <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-black/70 backdrop-blur-md text-white px-6 py-3 rounded-full text-lg animate-pulse border border-white/10">
             <span className="flex items-center">
               <div className="w-2 h-2 bg-green-500 rounded-full mr-3 animate-pulse"></div>
-              Generating {selectedLanguage} Captions...
+              {t('flow.generatingCaptions', { language: selectedLanguage })}
             </span>
           </div>
         </div>
@@ -496,6 +502,7 @@ const UploadDashboard = ({ onFlowStart }) => {
 // COMPONENT: SETTINGS VIEW
 // ==========================================
 const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
+  const { t } = useTranslation();
   const [profileForm, setProfileForm] = useState(settings.profile);
   const [passwordForm, setPasswordForm] = useState({ old: '', new: '', confirm: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -571,7 +578,7 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fade-in pb-20">
-      <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-6">Settings</h2>
+      <h2 className="text-3xl font-bold text-gray-800 dark:text-white mb-6">{t('settings.title')}</h2>
 
       {/* Profile */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
@@ -579,7 +586,7 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
           <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 text-blue-500 flex items-center justify-center mr-3">
             <User size={20} />
           </div>
-          <h3 className="text-xl font-bold text-gray-800 dark:text-white">Profile Settings</h3>
+          <h3 className="text-xl font-bold text-gray-800 dark:text-white">{t('settings.profile.title')}</h3>
         </div>
 
         <div className="grid md:grid-cols-3 gap-8">
@@ -590,22 +597,22 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
                 <Camera className="text-white" size={24} />
               </div>
             </div>
-            <span className="text-xs text-gray-400">Click to upload new</span>
+            <span className="text-xs text-gray-400">{t('settings.profile.clickToUpload')}</span>
           </div>
 
           <div className="md:col-span-2 space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">{t('settings.profile.fullName')}</label>
                 <input type="text" name="name" value={profileForm.name} onChange={handleProfileChange} className="w-full px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-green outline-none dark:text-white transition-colors" />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Mobile</label>
+                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">{t('settings.profile.mobile')}</label>
                 <input type="text" name="mobile" value={profileForm.mobile} onChange={handleProfileChange} className="w-full px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-green outline-none dark:text-white transition-colors" />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">Email (Read-Only)</label>
+              <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">{t('settings.profile.email')}</label>
               <input type="email" value={profileForm.email} readOnly className="w-full px-4 py-2 rounded-lg bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 text-gray-500 cursor-not-allowed" />
             </div>
             <div className="flex justify-end pt-2">
@@ -614,7 +621,7 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
                 disabled={!hasProfileChanges}
                 className={`px-6 py-2 rounded-lg font-medium transition-all ${hasProfileChanges ? 'bg-brand-green text-white hover:bg-brand-dark shadow-md' : 'bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed'}`}
               >
-                Save Changes
+                {t('settings.profile.saveChanges')}
               </button>
             </div>
           </div>
@@ -627,23 +634,13 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
           <div className="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-500 flex items-center justify-center mr-3">
             <Globe size={20} />
           </div>
-          <h3 className="text-xl font-bold text-gray-800 dark:text-white">Language</h3>
+          <h3 className="text-xl font-bold text-gray-800 dark:text-white">{t('settings.language.title')}</h3>
         </div>
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="text-sm text-gray-500 dark:text-gray-400">Select your preferred language for the dashboard interface.</div>
-          <select
-            value={settings.language}
-            onChange={(e) => updateSettings('language', e.target.value)}
-            className="w-full md:w-64 px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-green outline-none dark:text-white"
-          >
-            <option value="en-US">English (US)</option>
-            <option value="es">Spanish</option>
-            <option value="fr">French</option>
-            <option value="de">German</option>
-            <option value="hi">Hindi</option>
-            <option value="zh">Chinese</option>
-            <option value="ja">Japanese</option>
-          </select>
+          <div className="text-sm text-gray-500 dark:text-gray-400">{t('settings.language.description')}</div>
+          <div className="w-full md:w-64">
+            <LanguageSwitcher variant="dropdown" showLabel={false} />
+          </div>
         </div>
       </div>
 
@@ -653,14 +650,14 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
           <div className="w-10 h-10 rounded-full bg-yellow-100 dark:bg-yellow-900 text-yellow-500 flex items-center justify-center mr-3">
             <Bell size={20} />
           </div>
-          <h3 className="text-xl font-bold text-gray-800 dark:text-white">Notifications</h3>
+          <h3 className="text-xl font-bold text-gray-800 dark:text-white">{t('settings.notifications.title')}</h3>
         </div>
         <div className="space-y-4">
           {[
-            { key: 'email', label: 'Email Notifications', desc: 'Receive updates via email' },
-            { key: 'stream', label: 'Live Stream Alerts', desc: 'Get notified when favorite streamers go live' },
-            { key: 'community', label: 'Community Updates', desc: 'Replies and mentions in community' },
-            { key: 'processing', label: 'Processing Complete', desc: 'Alert when video AI processing finishes' },
+            { key: 'email', label: t('settings.notifications.email'), desc: t('settings.notifications.emailDesc') },
+            { key: 'stream', label: t('settings.notifications.stream'), desc: t('settings.notifications.streamDesc') },
+            { key: 'community', label: t('settings.notifications.community'), desc: t('settings.notifications.communityDesc') },
+            { key: 'processing', label: t('settings.notifications.processing'), desc: t('settings.notifications.processingDesc') },
           ].map((item) => (
             <div key={item.key} className="flex items-center justify-between py-2 border-b border-gray-50 dark:border-gray-700 last:border-0">
               <div>
@@ -684,15 +681,15 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
             <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900 text-purple-500 flex items-center justify-center mr-3">
               <Video size={20} />
             </div>
-            <h3 className="text-lg font-bold text-gray-800 dark:text-white">Stream Settings</h3>
+            <h3 className="text-lg font-bold text-gray-800 dark:text-white">{t('settings.stream.title')}</h3>
           </div>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium dark:text-gray-300">Auto-Enable Camera</span>
+              <span className="text-sm font-medium dark:text-gray-300">{t('settings.stream.autoCamera')}</span>
               <ToggleSwitch id="stream-camera" checked={settings.stream.autoCamera} onChange={() => toggleSetting('stream', 'autoCamera')} />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium dark:text-gray-300">Auto-Generate Captions</span>
+              <span className="text-sm font-medium dark:text-gray-300">{t('settings.stream.autoCaptions')}</span>
               <ToggleSwitch id="stream-captions" checked={settings.stream.autoCaption} onChange={() => toggleSetting('stream', 'autoCaption')} />
             </div>
           </div>
@@ -703,23 +700,23 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
             <div className="w-10 h-10 rounded-full bg-pink-100 dark:bg-pink-900 text-pink-500 flex items-center justify-center mr-3">
               <Headphones size={20} />
             </div>
-            <h3 className="text-lg font-bold text-gray-800 dark:text-white">Audio & Captions</h3>
+            <h3 className="text-lg font-bold text-gray-800 dark:text-white">{t('settings.audio.title')}</h3>
           </div>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium dark:text-gray-300">Noise Reduction</span>
+              <span className="text-sm font-medium dark:text-gray-300">{t('settings.audio.noiseReduction')}</span>
               <ToggleSwitch id="audio-noise" checked={settings.audio.noiseReduction} onChange={() => toggleSetting('audio', 'noiseReduction')} />
             </div>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-sm font-medium dark:text-gray-300">Caption Size</span>
+              <span className="text-sm font-medium dark:text-gray-300">{t('settings.audio.captionSize')}</span>
               <select
                 value={settings.audio.fontSize}
                 onChange={(e) => selectSetting('audio', 'fontSize', e.target.value)}
                 className="text-sm px-2 py-1 rounded bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 outline-none dark:text-white"
               >
-                <option>Small</option>
-                <option>Medium</option>
-                <option>Large</option>
+                <option>{t('settings.audio.small')}</option>
+                <option>{t('settings.audio.medium')}</option>
+                <option>{t('settings.audio.large')}</option>
               </select>
             </div>
           </div>
@@ -732,13 +729,13 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
           <div className="w-10 h-10 rounded-full bg-teal-100 dark:bg-teal-900 text-teal-500 flex items-center justify-center mr-3">
             <Palette size={20} />
           </div>
-          <h3 className="text-xl font-bold text-gray-800 dark:text-white">Appearance</h3>
+          <h3 className="text-xl font-bold text-gray-800 dark:text-white">{t('settings.appearance.title')}</h3>
         </div>
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="font-medium text-gray-800 dark:text-white">Dark Mode</h4>
-              <p className="text-xs text-gray-400">Switch between light and dark themes</p>
+              <h4 className="font-medium text-gray-800 dark:text-white">{t('settings.appearance.darkMode')}</h4>
+              <p className="text-xs text-gray-400">{t('settings.appearance.darkModeDesc')}</p>
             </div>
             <button
               onClick={handleThemeMode}
@@ -755,7 +752,7 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
           </div>
 
           <div>
-            <h4 className="font-medium text-gray-800 dark:text-white mb-3">Accent Color</h4>
+            <h4 className="font-medium text-gray-800 dark:text-white mb-3">{t('settings.appearance.accentColor')}</h4>
             <div className="flex gap-3">
               {['#2ecc71', '#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b'].map(color => (
                 <button
@@ -776,15 +773,15 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
           <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900 text-red-500 flex items-center justify-center mr-3">
             <Shield size={20} />
           </div>
-          <h3 className="text-xl font-bold text-gray-800 dark:text-white">Privacy & Security</h3>
+          <h3 className="text-xl font-bold text-gray-800 dark:text-white">{t('settings.privacy.title')}</h3>
         </div>
 
         <div className="max-w-md space-y-4">
-          <h4 className="font-medium text-sm uppercase text-gray-500">Change Password</h4>
+          <h4 className="font-medium text-sm uppercase text-gray-500">{t('settings.privacy.changePassword')}</h4>
           <input
             type={showPassword ? "text" : "password"}
             name="old"
-            placeholder="Current Password"
+            placeholder={t('settings.privacy.currentPassword')}
             value={passwordForm.old}
             onChange={handlePasswordChange}
             className="w-full px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-green outline-none dark:text-white"
@@ -793,7 +790,7 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
             <input
               type={showPassword ? "text" : "password"}
               name="new"
-              placeholder="New Password"
+              placeholder={t('settings.privacy.newPassword')}
               value={passwordForm.new}
               onChange={handlePasswordChange}
               className="w-full px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-green outline-none dark:text-white"
@@ -801,7 +798,7 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
             <input
               type={showPassword ? "text" : "password"}
               name="confirm"
-              placeholder="Confirm New"
+              placeholder={t('settings.privacy.confirmPassword')}
               value={passwordForm.confirm}
               onChange={handlePasswordChange}
               className="w-full px-4 py-2 rounded-lg bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-brand-green outline-none dark:text-white"
@@ -810,28 +807,28 @@ const SettingsView = ({ settings, updateSettings, showToast, onLogout }) => {
           <div className="flex items-center justify-between">
             <label className="flex items-center text-sm text-gray-500 cursor-pointer">
               <input type="checkbox" checked={showPassword} onChange={() => setShowPassword(!showPassword)} className="mr-2" />
-              Show Password
+              {t('settings.privacy.showPassword')}
             </label>
-            <button onClick={savePassword} className="px-4 py-2 bg-gray-800 dark:bg-gray-600 text-white rounded-lg text-sm hover:bg-black transition-colors">Update Password</button>
+            <button onClick={savePassword} className="px-4 py-2 bg-gray-800 dark:bg-gray-600 text-white rounded-lg text-sm hover:bg-black transition-colors">{t('settings.privacy.updatePassword')}</button>
           </div>
         </div>
       </div>
 
       {/* Account Actions */}
       <div className="border-t border-gray-200 dark:border-gray-700 pt-8 mt-8">
-        <h3 className="text-lg font-bold text-red-500 mb-4">Danger Zone</h3>
+        <h3 className="text-lg font-bold text-red-500 mb-4">{t('settings.data.title')}</h3>
         <div className="flex flex-wrap gap-4">
           <button onClick={clearHistory} className="px-5 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center">
             <Eraser className="mr-2" size={16} />
-            Clear History
+            {t('settings.data.clearHistory')}
           </button>
           <button onClick={onLogout} className="px-5 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center">
             <LogOut className="mr-2" size={16} />
-            Log Out
+            {t('common.logout')}
           </button>
           <button onClick={deleteAccount} className="px-5 py-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors ml-auto flex items-center">
             <Trash2 className="mr-2" size={16} />
-            Delete Account
+            {t('settings.data.deleteAccount')}
           </button>
         </div>
       </div>
@@ -875,14 +872,27 @@ const SplashScreen = ({ onComplete }) => {
 // ==========================================
 // COMPONENT: LOGIN SCREEN
 // ==========================================
-const LoginScreen = ({ onLoginSuccess, onSwitchToSignup }) => {
+const LoginScreen = ({ onLoginSuccess, onSwitchToSignup, showToast }) => {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (email && password) {
+    if (!email || !password) return;
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      await authAPI.login(email, password);
       onLoginSuccess();
+    } catch (err) {
+      setError(err.message || "Login failed. Please check your credentials.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -891,12 +901,20 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup }) => {
       <div className="glass-card w-full max-w-md rounded-2xl p-8 md:p-10 border border-white/50 dark:border-gray-700">
         <div className="text-center mb-8">
           <img src={LOGO_URL} alt="EchoLive Logo" className="w-16 h-16 mx-auto mb-4 object-contain" />
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Welcome Back</h2>
-          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Please enter your details to sign in.</p>
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">{t('auth.loginTitle')}</h2>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{t('auth.loginSubtitle')}</p>
         </div>
+
+        {error && (
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm flex items-center">
+            <AlertCircle size={16} className="mr-2" />
+            {error}
+          </div>
+        )}
+
         <form className="space-y-6" onSubmit={handleSubmit}>
           <div className="space-y-2">
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Email Address</label>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">{t('auth.email')}</label>
             <input
               type="email"
               id="email"
@@ -904,11 +922,12 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup }) => {
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-600 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 outline-none transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               placeholder="Enter your email"
+              disabled={isLoading}
               required
             />
           </div>
           <div className="space-y-2">
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">{t('auth.password')}</label>
             <input
               type="password"
               id="password"
@@ -916,6 +935,7 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup }) => {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-600 focus:border-brand-green focus:ring-2 focus:ring-brand-green/20 outline-none transition-all bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
               placeholder="Enter your password"
+              disabled={isLoading}
               required
             />
           </div>
@@ -926,13 +946,21 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup }) => {
             </label>
             <a href="#" className="text-brand-green hover:text-brand-dark dark:hover:text-brand-light font-medium transition-colors">Forgot Password?</a>
           </div>
-          <button type="submit" className="w-full py-3.5 bg-brand-green hover:bg-brand-dark text-white rounded-lg font-semibold shadow-lg shadow-brand-green/30 transform transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 text-sm tracking-wide">
-            Sign In
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full py-3.5 bg-brand-green hover:bg-brand-dark text-white rounded-lg font-semibold shadow-lg shadow-brand-green/30 transform transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 text-sm tracking-wide disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          >
+            {isLoading ? (
+              <><Loader2 size={20} className="animate-spin mr-2" /> {t('common.loading')}</>
+            ) : (
+              t('auth.signIn')
+            )}
           </button>
         </form>
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-gray-200 dark:border-gray-600"></div></div>
-          <div className="relative flex justify-center text-xs uppercase"><span className="bg-white dark:bg-gray-800 px-3 text-gray-400 dark:text-gray-500">Or continue with</span></div>
+          <div className="relative flex justify-center text-xs uppercase"><span className="bg-white dark:bg-gray-800 px-3 text-gray-400 dark:text-gray-500">{t('auth.orContinueWith')}</span></div>
         </div>
         <button className="w-full flex items-center justify-center px-4 py-3 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 hover:border-gray-300 dark:hover:border-gray-500 transition-all duration-200 bg-white dark:bg-gray-800 group">
           <svg className="h-5 w-5 mr-3" viewBox="0 0 24 24">
@@ -941,11 +969,11 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup }) => {
             <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.84z" fill="#FBBC05" />
             <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
           </svg>
-          <span className="text-gray-600 dark:text-gray-300 font-medium text-sm">Sign in with Google</span>
+          <span className="text-gray-600 dark:text-gray-300 font-medium text-sm">{t('auth.signInGoogle')}</span>
         </button>
         <p className="text-center mt-8 text-sm text-gray-500 dark:text-gray-400">
-          Don't have an account?
-          <button onClick={onSwitchToSignup} className="text-brand-green hover:text-brand-dark dark:hover:text-brand-light font-semibold hover:underline ml-1">Create account</button>
+          {t('auth.noAccount')}
+          <button onClick={onSwitchToSignup} className="text-brand-green hover:text-brand-dark dark:hover:text-brand-light font-semibold hover:underline ml-1">{t('auth.signUp')}</button>
         </p>
       </div>
     </section>
@@ -956,6 +984,7 @@ const LoginScreen = ({ onLoginSuccess, onSwitchToSignup }) => {
 // COMPONENT: SIGNUP SCREEN
 // ==========================================
 const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     fullName: "",
     mobile: "",
@@ -964,6 +993,8 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
     confirmPassword: ""
   });
   const [errors, setErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -993,7 +1024,7 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
       tempErrors.fullName = "Name must be at least 2 characters";
       isValid = false;
     }
-    if (formData.mobile.length !== 10) {
+    if (formData.mobile && formData.mobile.length !== 10) {
       tempErrors.mobile = "Mobile number must be exactly 10 digits";
       isValid = false;
     }
@@ -1013,10 +1044,20 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
     return isValid;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validate()) {
+    if (!validate()) return;
+
+    setIsLoading(true);
+    setApiError("");
+
+    try {
+      await authAPI.register(formData);
       onSignupSuccess();
+    } catch (err) {
+      setApiError(err.message || "Registration failed. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -1025,13 +1066,20 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
       <div className="glass-card w-full max-w-md rounded-2xl p-6 md:p-8 border border-white/50 mt-10 mb-10">
         <div className="text-center mb-6">
           <img src={LOGO_URL} alt="EchoLive Logo" className="w-14 h-14 mx-auto mb-2 object-contain" />
-          <h2 className="text-2xl font-bold text-gray-800">Create Account</h2>
-          <p className="text-gray-500 text-sm">Join EchoLive for free today.</p>
+          <h2 className="text-2xl font-bold text-gray-800">{t('auth.registerTitle')}</h2>
+          <p className="text-gray-500 text-sm">{t('auth.registerSubtitle')}</p>
         </div>
+
+        {apiError && (
+          <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-600 dark:text-red-400 text-sm flex items-center">
+            <AlertCircle size={16} className="mr-2" />
+            {apiError}
+          </div>
+        )}
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="relative">
-            <label className="text-xs font-semibold text-gray-600 ml-1">Full Name</label>
+            <label className="text-xs font-semibold text-gray-600 ml-1">{t('auth.fullName')}</label>
             <input
               type="text"
               name="fullName"
@@ -1044,7 +1092,7 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
           </div>
 
           <div className="relative">
-            <label className="text-xs font-semibold text-gray-600 ml-1">Mobile Number</label>
+            <label className="text-xs font-semibold text-gray-600 ml-1">{t('auth.mobile')}</label>
             <input
               type="text"
               name="mobile"
@@ -1057,7 +1105,7 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
           </div>
 
           <div className="relative">
-            <label className="text-xs font-semibold text-gray-600 ml-1">Email Address</label>
+            <label className="text-xs font-semibold text-gray-600 ml-1">{t('auth.email')}</label>
             <input
               type="email"
               name="email"
@@ -1070,7 +1118,7 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
           </div>
 
           <div className="relative">
-            <label className="text-xs font-semibold text-gray-600 ml-1">Password</label>
+            <label className="text-xs font-semibold text-gray-600 ml-1">{t('auth.password')}</label>
             <input
               type="password"
               name="password"
@@ -1083,7 +1131,7 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
           </div>
 
           <div className="relative">
-            <label className="text-xs font-semibold text-gray-600 ml-1">Confirm Password</label>
+            <label className="text-xs font-semibold text-gray-600 ml-1">{t('auth.confirmPassword')}</label>
             <input
               type="password"
               name="confirmPassword"
@@ -1095,14 +1143,22 @@ const SignupScreen = ({ onSignupSuccess, onSwitchToLogin }) => {
             {errors.confirmPassword && <p className="text-red-500 text-xs mt-1 ml-1">{errors.confirmPassword}</p>}
           </div>
 
-          <button type="submit" className="w-full py-3 mt-4 bg-brand-green hover:bg-brand-dark text-white rounded-lg font-bold shadow-lg shadow-brand-green/20 transform transition-all active:scale-95">
-            Create Account
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full py-3 mt-4 bg-brand-green hover:bg-brand-dark text-white rounded-lg font-bold shadow-lg shadow-brand-green/20 transform transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+          >
+            {isLoading ? (
+              <><Loader2 size={20} className="animate-spin mr-2" /> {t('common.loading')}</>
+            ) : (
+              t('auth.signUp')
+            )}
           </button>
         </form>
 
         <p className="text-center mt-6 text-sm text-gray-500">
-          Already have an account?
-          <button onClick={onSwitchToLogin} className="text-brand-green font-semibold hover:underline ml-1">Log In</button>
+          {t('auth.hasAccount')}
+          <button onClick={onSwitchToLogin} className="text-brand-green font-semibold hover:underline ml-1">{t('auth.login')}</button>
         </p>
       </div>
     </section>
@@ -1176,8 +1232,17 @@ const RegistrationSuccessScreen = ({ onFinish }) => {
 // COMPONENT: DASHBOARD (MAIN)
 // ==========================================
 const Dashboard = ({ onLogout }) => {
+  const { t } = useTranslation();
+  // Get user from storage
+  const storedUser = storage.getUser();
+
   const defaultSettings = {
-    profile: { name: 'Alex Johnson', email: 'alex@echolive.com', mobile: '1234567890', avatar: '' },
+    profile: {
+      name: storedUser?.name || 'User',
+      email: storedUser?.email || 'user@echolive.com',
+      mobile: storedUser?.mobile || '',
+      avatar: storedUser?.avatar_url || ''
+    },
     notifications: { email: true, stream: true, community: false, processing: true },
     privacy: {},
     stream: { autoCamera: false, autoCaption: true, language: 'en-US' },
@@ -1186,11 +1251,26 @@ const Dashboard = ({ onLogout }) => {
     language: 'en-US'
   };
 
-  const [activeMenu, setActiveMenu] = useState('Dashboard');
+  const [activeMenu, setActiveMenu] = useState('dashboard');
   const [toast, setToast] = useState(null);
+  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   const [settings, setSettings] = useState(() => {
     const saved = localStorage.getItem('echoLiveSettings');
-    return saved ? JSON.parse(saved) : defaultSettings;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Update profile with stored user data if available
+      if (storedUser) {
+        parsed.profile = {
+          ...parsed.profile,
+          name: storedUser.name || parsed.profile.name,
+          email: storedUser.email || parsed.profile.email,
+          mobile: storedUser.mobile || parsed.profile.mobile,
+          avatar: storedUser.avatar_url || parsed.profile.avatar
+        };
+      }
+      return parsed;
+    }
+    return defaultSettings;
   });
 
   useEffect(() => {
@@ -1221,8 +1301,8 @@ const Dashboard = ({ onLogout }) => {
 
   // Simplified Menu Items (Dashboard, Settings only)
   const menuItems = [
-    { name: 'Dashboard', icon: LayoutDashboard },
-    { name: 'Settings', icon: Settings },
+    { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { id: 'settings', label: t('nav.settings'), icon: Settings },
   ];
 
   return (
@@ -1235,19 +1315,19 @@ const Dashboard = ({ onLogout }) => {
         <nav className="flex-1 px-4 py-6 space-y-2">
           {menuItems.map((item) => (
             <button
-              key={item.name}
-              onClick={() => setActiveMenu(item.name)}
-              className={`w-full flex items-center px-4 py-3 rounded-xl transition-all duration-200 group ${activeMenu === item.name ? 'bg-brand-light dark:bg-gray-700 text-brand-dark dark:text-brand-primary font-semibold shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200'}`}
+              key={item.id}
+              onClick={() => setActiveMenu(item.id)}
+              className={`w-full flex items-center px-4 py-3 rounded-xl transition-all duration-200 group ${activeMenu === item.id ? 'bg-brand-light dark:bg-gray-700 text-brand-dark dark:text-brand-primary font-semibold shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-gray-800 dark:hover:text-gray-200'}`}
             >
-              <item.icon size={20} className={`mr-3 ${activeMenu === item.name ? 'text-brand-green' : 'text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'}`} />
-              {item.name}
+              <item.icon size={20} className={`mr-3 ${activeMenu === item.id ? 'text-brand-green' : 'text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'}`} />
+              {item.label}
             </button>
           ))}
         </nav>
         <div className="p-4 border-t border-gray-100 dark:border-gray-700">
           <button onClick={onLogout} className="w-full flex items-center px-4 py-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors">
             <LogOut size={20} className="mr-3" />
-            Log Out
+            {t('common.logout')}
           </button>
         </div>
       </aside>
@@ -1259,12 +1339,9 @@ const Dashboard = ({ onLogout }) => {
             <span className="text-xl font-bold text-gray-800 dark:text-white hidden sm:block">Echo<span className="text-brand-green">Live</span></span>
           </div>
 
-          <div className="hidden md:flex items-center bg-gray-100 dark:bg-gray-700 rounded-full px-4 py-2 hover:bg-gray-200 dark:hover:bg-gray-600 transition cursor-pointer">
-            <Globe size={16} className="text-gray-500 dark:text-gray-300 mr-2" />
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-              {settings.language === 'en-US' ? 'English (US)' : settings.language === 'es' ? 'Spanish' : 'Language'}
-            </span>
-            <ChevronDown size={14} className="text-gray-400 ml-2" />
+          {/* Language Switcher - Enables full app translation */}
+          <div className="hidden md:flex">
+            <LanguageSwitcher variant="compact" />
           </div>
 
           <div className="flex items-center space-x-4 md:space-x-6">
@@ -1272,17 +1349,23 @@ const Dashboard = ({ onLogout }) => {
               <Bell size={20} />
               {settings.notifications.email && <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white"></span>}
             </button>
-            <button onClick={() => setActiveMenu('Settings')} className={`p-2 transition ${activeMenu === 'Settings' ? 'text-brand-green' : 'text-gray-400 dark:text-gray-300 hover:text-brand-green'}`}>
+            <button onClick={() => setActiveMenu('settings')} className={`p-2 transition ${activeMenu === 'settings' ? 'text-brand-green' : 'text-gray-400 dark:text-gray-300 hover:text-brand-green'}`}>
               <Settings size={20} />
             </button>
-            <div className="w-10 h-10 rounded-full bg-brand-light dark:bg-gray-700 border-2 border-brand-green p-0.5 cursor-pointer">
-              <img src={settings.profile.avatar || "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"} alt="User" className="w-full h-full rounded-full" />
+            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setActiveMenu('settings')}>
+              <div className="text-right hidden md:block">
+                <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{settings.profile.name}</p>
+                <p className="text-xs text-brand-green font-medium">Online</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-brand-light dark:bg-gray-700 border-2 border-brand-green p-0.5">
+                <img src={settings.profile.avatar || "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"} alt="User" className="w-full h-full rounded-full" />
+              </div>
             </div>
           </div>
         </header>
 
         <main className="mt-20 p-6 md:p-10 bg-brand-bg dashboard-scroll overflow-y-auto min-h-[calc(100vh-80px)]">
-          {activeMenu === 'Dashboard' && (
+          {activeMenu === 'dashboard' && (
             <section className="animate-fade-in">
               <h1 className="text-2xl font-bold text-gray-800 dark:text-white mb-6">Hello, {settings.profile.name.split(' ')[0]}! 👋</h1>
 
@@ -1292,7 +1375,7 @@ const Dashboard = ({ onLogout }) => {
             </section>
           )}
 
-          {activeMenu === 'Settings' && (
+          {activeMenu === 'settings' && (
             <SettingsView
               settings={settings}
               updateSettings={updateSettings}
@@ -1303,13 +1386,24 @@ const Dashboard = ({ onLogout }) => {
         </main>
       </div>
 
-      <div className="fixed bottom-8 right-8 z-50 chatbot-float cursor-pointer hover:scale-110 transition-transform">
+      {/* Chatbot Toggle Button */}
+      <button
+        onClick={() => setIsChatbotOpen(true)}
+        className="fixed bottom-8 right-8 z-50 chatbot-float cursor-pointer hover:scale-110 transition-transform"
+      >
         <img
           src={CHATBOT_ICON}
           alt="AI Support"
           className="w-16 h-16 rounded-full shadow-2xl shadow-brand-green/40 border-2 border-white dark:border-gray-800"
         />
-      </div>
+      </button>
+
+      {/* Chatbot Modal */}
+      <AnimatePresence>
+        {isChatbotOpen && (
+          <Chatbot onClose={() => setIsChatbotOpen(false)} />
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -1319,12 +1413,45 @@ const Dashboard = ({ onLogout }) => {
 // ==========================================
 export default function App() {
   const [page, setPage] = useState('splash');
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  const handleSplashComplete = () => setPage('login');
+  // Check authentication status on mount
+  useEffect(() => {
+    const checkAuth = async () => {
+      if (authAPI.isAuthenticated()) {
+        // Verify the token is still valid
+        const isValid = await authAPI.verifyToken();
+        if (isValid) {
+          setPage('dashboard');
+        } else {
+          setPage('login');
+        }
+      } else {
+        // Small delay for splash effect
+        setTimeout(() => setPage('login'), 2500);
+      }
+      setIsCheckingAuth(false);
+    };
+
+    checkAuth();
+  }, []);
+
+  const handleSplashComplete = () => {
+    if (authAPI.isAuthenticated()) {
+      setPage('dashboard');
+    } else {
+      setPage('login');
+    }
+  };
+
   const handleLoginSuccess = () => setPage('success');
   const handleSignupSuccess = () => setPage('signupSuccess');
   const handleSuccessFinish = () => setPage('dashboard');
-  const handleLogout = () => setPage('login');
+
+  const handleLogout = () => {
+    authAPI.logout();
+    setPage('login');
+  };
 
   return (
     <div className="relative w-full h-full">
