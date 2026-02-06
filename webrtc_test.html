@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>WebRTC Pion + Python Signaling Test</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+        }
+
+        video {
+            width: 400px;
+            height: 300px;
+            background: black;
+            border: 1px solid #ccc;
+        }
+
+        .logs {
+            width: 400px;
+            height: 300px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            overflow-y: scroll;
+            background: #f9f9f9;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        button {
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>WebRTC Test (Pion + Python)</h1>
+    <p>1. Start Go Service (port 8081)<br>2. Start Python Service (port 8000)<br>3. Open this page</p>
+
+    <div class="container">
+        <div>
+            <h3>Local Video</h3>
+            <video id="localVideo" autoplay muted playsinline></video>
+            <br><br>
+            <button onclick="startSession()">Start Session</button>
+        </div>
+        <div>
+            <h3>Remote Video (Echo from Pion)</h3>
+            <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+        <div class="logs" id="logs"></div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+
+        // CONFIG: Replace with your Firebase Config
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+        };
+
+        let pc = new RTCPeerConnection({
+            iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+        });
+        let signalingWs = null;
+
+        function log(msg) {
+            const el = document.getElementById('logs');
+            el.innerHTML += `<div>${new Date().toLocaleTimeString()} - ${msg}</div>`;
+            el.scrollTop = el.scrollHeight;
+            console.log(msg);
+        }
+
+        window.startSession = async () => {
+            log("Starting...");
+
+            // 1. Get User Media
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                document.getElementById('localVideo').srcObject = stream;
+                stream.getTracks().forEach(track => pc.addTrack(track, stream));
+                log("Got local media");
+            } catch (e) {
+                log("Error getting media: " + e);
+                return;
+            }
+
+            // 2. Auth (Simulated or Real)
+            // For testing against local Python debug mode, we can skip real firebase
+            // and act as "debug_user".
+            const token = "debug_token"; // Use 'debug_token' to bypass real firebase in dev
+            log("Using debug token");
+
+            // 3. Connect Signaling
+            signalingWs = new WebSocket(`ws://localhost:8000/api/ws/signaling?token=${token}`);
+
+            signalingWs.onopen = async () => {
+                log("✅ Connected to Python Signaling");
+
+                // Create Offer
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+
+                sendSignal("offer", JSON.stringify(offer));
+            };
+
+            signalingWs.onmessage = async (event) => {
+                const msg = JSON.parse(event.data);
+
+                if (msg.type === 'answer') {
+                    log("Received Answer");
+                    const answer = JSON.parse(msg.data);
+                    await pc.setRemoteDescription(answer);
+                } else if (msg.type === 'ice_candidate') {
+                    log("Received Candidate");
+                    const candidate = JSON.parse(msg.data);
+                    await pc.addIceCandidate(candidate);
+                } else if (msg.type === 'error') {
+                    log("❌ Error: " + msg.message);
+                }
+            };
+
+            signalingWs.onerror = (e) => log("WS Error: " + e);
+            signalingWs.onclose = () => log("WS Closed");
+
+            // Handle Local ICE
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    sendSignal("ice_candidate", JSON.stringify(event.candidate));
+                }
+            };
+
+            pc.ontrack = (event) => {
+                log("Received Remote Track");
+                document.getElementById('remoteVideo').srcObject = event.streams[0];
+            };
+        };
+
+        function sendSignal(type, data) {
+            if (signalingWs.readyState === 1) {
+                signalingWs.send(JSON.stringify({ type, data }));
+            }
+        }
+    </script>
+</body>
+
+</html>

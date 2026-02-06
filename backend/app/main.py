@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import os
 
 from app.core import get_settings
-from app.routers import chat_router, api_router, auth_router, translation_router, realtime_router, tts_router, asr_router
+from app.routers import chat_router, api_router, auth_router, translation_router, realtime_router, tts_router, asr_router, signaling_router, audio_processing_router, grammar_router, wav2lip_router
 from app.services import get_nllb_service, get_tts_service, get_asr_service, get_memory_db, get_nemo_asr_service, get_asr_router
 from app.services.firebase_service import get_firebase_service
 
@@ -103,6 +103,10 @@ def create_app() -> FastAPI:
     app.include_router(realtime_router)
     app.include_router(tts_router)
     app.include_router(asr_router)
+    app.include_router(signaling_router)
+    app.include_router(audio_processing_router)
+    app.include_router(grammar_router)
+    app.include_router(wav2lip_router)
     
     @app.get("/")
     async def root():

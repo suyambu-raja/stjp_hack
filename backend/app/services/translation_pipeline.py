@@ -224,7 +224,10 @@ class TranslationPipeline:
                     )
                     
                     if not transcription.text:
+                        print("DEBUG: ASR returned empty text")
                         continue
+                        
+                    print(f"DEBUG: ASR Text: {transcription.text}")
                     
                     # Translate
                     translation = self.nllb_service.translate(
@@ -232,6 +235,8 @@ class TranslationPipeline:
                         source_lang,
                         target_lang
                     )
+                    
+                    print(f"DEBUG: Translation: {translation.get('translated_text')}")
                     
                     # Send response
                     await websocket.send_json({

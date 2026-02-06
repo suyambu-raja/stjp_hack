@@ -10,6 +10,7 @@ Model: vennify/t5-base-grammar-correction
 """
 
 import threading
+import os
 from typing import Optional, Dict
 from dataclasses import dataclass
 
@@ -44,6 +45,7 @@ class GrammarCorrectionService:
     
     # Configuration
     MODEL_NAME = "vennify/t5-base-grammar-correction"
+    HF_TOKEN = os.getenv("HF_TOKEN")
     MAX_INPUT_LENGTH = 512
     MAX_OUTPUT_LENGTH = 512
     
@@ -58,7 +60,7 @@ class GrammarCorrectionService:
     def __init__(self):
         if self._initialized:
             return
-            
+        
         self.model = None
         self.tokenizer = None
         self._model_loaded = False
@@ -85,17 +87,23 @@ class GrammarCorrectionService:
             print("   This may take a few minutes on first run...")
             
             # Load tokenizer
-            self.tokenizer = T5Tokenizer.from_pretrained(
-                self.MODEL_NAME,
-                legacy=False
-            )
+            tokenizer_kwargs = {
+                "legacy": False,
+            }
+            if self.HF_TOKEN:
+                tokenizer_kwargs["token"] = self.HF_TOKEN
+
+            self.tokenizer = T5Tokenizer.from_pretrained(self.MODEL_NAME, **tokenizer_kwargs)
             
             # Load model with CPU optimizations
-            self.model = T5ForConditionalGeneration.from_pretrained(
-                self.MODEL_NAME,
-                torch_dtype=torch.float32,
-                low_cpu_mem_usage=True
-            )
+            model_kwargs = {
+                "torch_dtype": torch.float32,
+                "low_cpu_mem_usage": True,
+            }
+            if self.HF_TOKEN:
+                model_kwargs["token"] = self.HF_TOKEN
+
+            self.model = T5ForConditionalGeneration.from_pretrained(self.MODEL_NAME, **model_kwargs)
             
             # Move to device and set eval mode
             self.model = self.model.to(self.device)

@@ -239,7 +239,7 @@ class AudioProcessor:
         
         # Processing state for streaming
         self._audio_buffer = np.array([], dtype=np.float32)
-        self._chunk_duration_ms = 500  # Process in 500ms chunks
+        self._chunk_duration_ms = 2000  # Process in 2000ms chunks for better ASR context
         self._min_chunk_samples = int(target_sample_rate * self._chunk_duration_ms / 1000)
         
         print(f"🔊 AudioProcessor initialized (target SR: {target_sample_rate}Hz)")
@@ -320,7 +320,7 @@ class AudioProcessor:
         sample_rate: int,
         apply_vad: bool = True,
         apply_noise_reduction: bool = True,
-        vad_threshold: float = 0.5
+        vad_threshold: float = 0.3
     ) -> AudioChunk:
         """
         Full audio processing pipeline.

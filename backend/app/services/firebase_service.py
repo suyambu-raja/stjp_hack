@@ -23,7 +23,7 @@ from functools import lru_cache
 # Firebase Admin SDK imports
 try:
     import firebase_admin
-    from firebase_admin import credentials, firestore, auth
+    from firebase_admin import credentials, firestore, auth, storage
     FIREBASE_AVAILABLE = True
 except ImportError:
     FIREBASE_AVAILABLE = False
@@ -313,6 +313,27 @@ class FirebaseService:
                 "success": False,
                 "error": str(e)
             }
+
+    def upload_file(self, local_path: str, destination_path: str) -> Dict[str, Any]:
+        """
+        Upload a file to Firebase Storage.
+        """
+        if not self._is_initialized:
+            return {"success": False, "error": "Firebase not initialized"}
+        
+        try:
+            bucket = storage.bucket()
+            blob = bucket.blob(destination_path)
+            blob.upload_from_filename(local_path)
+            blob.make_public() # Optional: Make public or use signed URL
+            
+            return {
+                "success": True, 
+                "url": blob.public_url,
+                "path": destination_path
+            }
+        except Exception as e:
+            return {"success": False, "error": str(e)}
 
 
 # ============================================================================

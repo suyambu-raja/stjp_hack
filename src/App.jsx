@@ -23,13 +23,13 @@ const GlobalStyles = () => (
       --brand-dark: #27ae60;
       --brand-bg: #f8fcf9;
     }
-
+    
     .dark {
       --brand-light: #1f2937;
       --brand-bg: #111827;
       color-scheme: dark;
     }
-
+    
     body {
       background-color: var(--brand-bg);
       color: #1f2937;
@@ -37,11 +37,11 @@ const GlobalStyles = () => (
       overflow-x: hidden;
       transition: background-color 0.3s, color 0.3s;
     }
-
+    
     .dark body {
       color: #f3f4f6;
     }
-
+    
     /* Custom Utility Classes mapped to Variables */
     .bg-brand-green { background-color: var(--brand-primary); }
     .text-brand-green { color: var(--brand-primary); }
@@ -98,51 +98,39 @@ const GlobalStyles = () => (
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
+      border: 2px solid var(--brand-primary);
       border-radius: 50%;
-      border: 1px solid rgba(46, 204, 113, 0.3);
-      animation: ripple 3s infinite cubic-bezier(0.25, 0.46, 0.45, 0.94);
-      opacity: 0;
+      animation: ripple 3s infinite cubic-bezier(0, 0.2, 0.8, 1);
     }
-    .ripple-ring:nth-child(2) { animation-delay: 0.6s; }
-    .ripple-ring:nth-child(3) { animation-delay: 1.2s; }
+    .ripple-ring:nth-child(2) { animation-delay: 1s; }
+    .ripple-ring:nth-child(3) { animation-delay: 2s; }
 
     /* Input Floating Label Animations - Using Tailwind Peer Selectors */
     .input-group { position: relative; }
 
     /* Glass Effects */
-    .glass-card {
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1), 0 0 20px rgba(46, 204, 113, 0.1);
-    }
-    .dark .glass-card {
-      background: rgba(31, 41, 55, 0.85);
-      box-shadow: 0 10px 40px -10px rgba(0,0,0,0.3);
-      border-color: rgba(255,255,255,0.1);
-    }
-
-    .bg-gradient-animate {
-      background: radial-gradient(circle at 50% 50%, rgba(234, 250, 241, 1) 0%, rgba(255, 255, 255, 1) 70%);
-    }
-    .dark .bg-gradient-animate {
-      background: radial-gradient(circle at 50% 50%, #1f2937 0%, #111827 70%);
-    }
+    .bg - gradient - animate {
+  background: radial - gradient(circle at 50 % 50 %, rgba(234, 250, 241, 1) 0 %, rgba(255, 255, 255, 1) 70 %);
+}
+    .dark.bg - gradient - animate {
+  background: radial - gradient(circle at 50 % 50 %, #1f2937 0 %, #111827 70 %);
+}
 
     /* Toggle Switch */
-    .toggle-checkbox:checked {
-      right: 0;
-      border-color: var(--brand-primary);
-    }
-    .toggle-checkbox:checked + .toggle-label {
-      background-color: var(--brand-primary);
-    }
+    .toggle - checkbox:checked {
+  right: 0;
+  border - color: var(--brand - primary);
+}
+    .toggle - checkbox: checked + .toggle - label {
+  background - color: var(--brand - primary);
+}
 
     /* Scrollbar */
-    .dashboard-scroll::-webkit-scrollbar { width: 6px; }
-    .dashboard-scroll::-webkit-scrollbar-track { background: transparent; }
-    .dashboard-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
-    .dark .dashboard-scroll::-webkit-scrollbar-thumb { background-color: #4b5563; }
-  `}</style>
+    .dashboard - scroll:: -webkit - scrollbar { width: 6px; }
+    .dashboard - scroll:: -webkit - scrollbar - track { background: transparent; }
+    .dashboard - scroll:: -webkit - scrollbar - thumb { background - color: #cbd5e1; border - radius: 20px; }
+    .dark.dashboard - scroll:: -webkit - scrollbar - thumb { background - color: #4b5563; }
+`}</style>
 );
 
 // --- Assets ---
@@ -170,7 +158,7 @@ const Toast = ({ message, type = 'success', onClose }) => {
 
   return (
     <div className="fixed top-24 right-6 z-50 animate-slide-in-right">
-      <div className={`${bgClass} text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-3 min-w-[300px]`}>
+      <div className={`${bgClass} text - white px - 6 py - 4 rounded - xl shadow - lg flex items - center gap - 3 min - w - [300px]`}>
         <Icon size={24} />
         <div>
           <h4 className="font-bold text-sm uppercase tracking-wide">{type}</h4>
@@ -205,7 +193,7 @@ const ToggleSwitch = ({ id, checked, onChange, disabled }) => {
       />
       <label
         htmlFor={id}
-        className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-300 ${checked ? 'bg-brand-green' : 'bg-gray-300 dark:bg-gray-600'}`}
+        className={`toggle - label block overflow - hidden h - 6 rounded - full cursor - pointer transition - colors duration - 300 ${checked ? 'bg-brand-green' : 'bg-gray-300 dark:bg-gray-600'} `}
       ></label>
     </div>
   );
@@ -412,13 +400,13 @@ const UploadDashboard = ({ onFlowStart }) => {
               <button
                 key={lang.name}
                 onClick={() => setSelectedLanguage(lang.name)}
-                className={`p-6 rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${selectedLanguage === lang.name
+                className={`p - 6 rounded - 2xl border - 2 flex flex - col items - center justify - center transition - all ${selectedLanguage === lang.name
                   ? 'border-brand-green bg-brand-light dark:bg-brand-green/20 scale-105 shadow-md'
                   : 'border-gray-100 dark:border-gray-700 hover:border-brand-green hover:shadow-sm bg-gray-50 dark:bg-gray-700/50'
-                  }`}
+                  } `}
               >
                 <span className="text-4xl mb-2">{lang.flag}</span>
-                <span className={`font-bold ${selectedLanguage === lang.name ? 'text-brand-dark dark:text-brand-green' : 'text-gray-700 dark:text-gray-300'}`}>
+                <span className={`font - bold ${selectedLanguage === lang.name ? 'text-brand-dark dark:text-brand-green' : 'text-gray-700 dark:text-gray-300'} `}>
                   {lang.name}
                 </span>
               </button>
@@ -1403,9 +1391,10 @@ const Dashboard = ({ onLogout }) => {
     setToast({ message, type });
   };
 
-  // Simplified Menu Items (Dashboard, Settings only)
+  // Main Menu Items
   const menuItems = [
     { id: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard },
+    { id: 'translation', label: 'Live Translation', icon: Globe },
     { id: 'settings', label: t('nav.settings'), icon: Settings },
   ];
 
@@ -1477,6 +1466,33 @@ const Dashboard = ({ onLogout }) => {
               <UploadDashboard />
 
             </section>
+          )}
+
+          {activeMenu === 'translation' && (
+            <div className="max-w-6xl mx-auto animate-fade-in">
+              <div className="mb-6 flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-300">
+                    Live Translation Studio
+                  </h2>
+                  <p className="text-gray-500 mt-1">Real-time AI Captioning & Translation</p>
+                </div>
+                <button
+                  onClick={() => setActiveMenu('dashboard')}
+                  className="px-4 py-2 text-sm text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
+                >
+                  Back to Dashboard
+                </button>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-3xl shadow-xl overflow-hidden border border-gray-100 dark:border-gray-700">
+                <LiveTranslationPlayer
+                  onBack={() => setActiveMenu('dashboard')}
+                  isUploadedFile={true}
+                  targetLanguage={settings.language === 'en' ? 'Tamil' : (settings.language === 'ta' ? 'English' : 'Tamil')}
+                />
+              </div>
+            </div>
           )}
 
           {activeMenu === 'settings' && (
